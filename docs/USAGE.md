@@ -67,7 +67,7 @@ next.
 ## Settings
 
 - **Game:** language, difficulty, country, flight assistance, units, films, subtitles
-- **Appearance:** theme, colour and size of the head-up display, graphics quality, field of view, camera shake
+- **Appearance:** text size, theme, colour and size of the head-up display, graphics quality, field of view, camera shake
 - **Sound:** volumes for music, effects and radio
 - **Controls:** mouse as aim or as stick, sensitivity, inverted pitch, touch controls, left-handed, vibration
 - **Keys:** everything can be moved

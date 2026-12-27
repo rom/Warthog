@@ -8,7 +8,7 @@ const PI = Math.PI, DK = [0.13, 0.13, 0.14], ST = [0.35, 0.34, 0.33], LT = [0.82
 let geo;
 function build() {
   if (geo) return geo;
-  const b = new Kit(), gear = new Kit(), st = new Kit();
+  const b = new Kit(), gear = new Kit(), st = new Kit(), eng = new Kit();
   b.loft([[8.12, 0, 1.72, 0.10, 0.12], [8.0, 0, 1.73, 0.26, 0.28], [7.7, 0, 1.76, 0.40, 0.44], [7.1, 0, 1.82, 0.53, 0.60], [6.3, 0, 1.90, 0.60, 0.72], [5.2, 0, 1.96, 0.63, 0.80, 2.4], [3.6, 0, 2.02, 0.64, 0.84, 2.5], [1.8, 0, 2.04, 0.64, 0.84, 2.6], [-1.0, 0, 2.05, 0.62, 0.80, 2.6], [-3.4, 0, 2.12, 0.54, 0.68, 2.4], [-5.6, 0, 2.24, 0.40, 0.48], [-7.2, 0, 2.34, 0.26, 0.30], [-8.0, 0, 2.38, 0.09, 0.12]], 40);
   b.loft([[3.75, 0, 2.78, 0.40, 0.30], [3.5, 0, 2.80, 0.45, 0.34], [3.0, 0, 2.80, 0.44, 0.30], [0.8, 0, 2.72, 0.36, 0.2], [-2, 0, 2.62, 0.2, 0.12]], 24); // spine
   for (const s of [1, -1]) {
@@ -16,10 +16,15 @@ function build() {
     wing(b, [[s * 2.75, 1.50, 1.75, 3.05, 0.44], [s * 5.8, 1.86, 1.42, 2.45, 0.34], [s * 8.45, 2.18, 1.13, 1.98, 0.24], [s * 8.72, 2.08, 0.98, 1.75, 0.16], [s * 8.80, 1.92, 0.80, 1.45, 0.08]]);
     // main gear pods
     b.col(1, 1, 1).loft([[3.15, s * 2.72, 1.32, 0.04, 0.05], [2.9, s * 2.72, 1.32, 0.18, 0.20], [2.2, s * 2.72, 1.32, 0.31, 0.33], [0.6, s * 2.72, 1.32, 0.33, 0.34], [-1.0, s * 2.72, 1.36, 0.26, 0.26], [-2.0, s * 2.72, 1.42, 0.05, 0.05]], 22);
-    // engines
-    const nx = s * 1.62, ny = 3.28; b.col(1, 1, 1).lathe([[0.60, 1.72], [0.70, 1.76], [0.77, 1.62], [0.83, 1.0], [0.84, 0.2], [0.80, -0.6], [0.70, -1.15], [0.62, -1.3], [0.58, -1.28]], [nx, ny, -2.6], [PI / 2 - 0.02, 0, 0], 40);
-    b.col(0.28, 0.28, 0.28).lathe([[0.60, 1.72], [0.585, 1.3], [0.60, 0.9]], [nx, ny, -2.6], [PI / 2 - 0.02, 0, 0], 40).col(0.16, 0.15, 0.14).lathe([[0.58, -1.28], [0.50, -0.8], [0.42, -0.4]], [nx, ny, -2.6], [PI / 2 - 0.02, 0, 0], 30).col(...ST).lathe([[0.36, -0.7], [0.32, -1.35], [0.02, -1.95]], [nx, ny, -2.6], [PI / 2 - 0.02, 0, 0], 26);
-    b.col(1, 1, 1).prof([[-1.5, 2.55], [-1.6, 3.2], [-3.6, 3.35], [-4.2, 2.6]], 0.75, [s * 0.72, 0, 0], 0.08);
+    // engines: cowl and rounded lip in one turn, then what is seen through both ends.
+    // A turned profile faces outwards when it runs forwards and inwards when it runs aft.
+    const at = [s * 1.62, 3.28, -2.6], tilt = [PI / 2 - 0.02, 0, 0], turn = (k, pts, seg = 48, n = 0) => k.lathe(n ? new THREE.SplineCurve(pts.map((q) => new THREE.Vector2(...q))).getPoints(n).map((q) => [q.x, q.y]) : pts, at, tilt, seg);
+    turn(b.col(1, 1, 1), [[0.60, -1.30], [0.69, -1.08], [0.785, -0.55], [0.835, 0.15], [0.84, 0.75], [0.82, 1.25], [0.78, 1.55], [0.735, 1.71], [0.695, 1.76], [0.655, 1.735], [0.628, 1.66], [0.615, 1.50]], 48, 44);
+    turn(eng.col(0.62, 0.62, 0.61), [[0.615, 1.50], [0.622, 1.30], [0.64, 1.10], [0.64, 0.84]]); turn(eng.col(0.035, 0.035, 0.04), [[0.65, 0.85], [0.001, 0.85]]);
+    turn(eng.col(0.16, 0.15, 0.14), [[0.53, -0.35], [0.565, -0.9], [0.585, -1.29], [0.60, -1.30]]); turn(eng.col(0.03, 0.03, 0.03), [[0.38, -0.36], [0.54, -0.36]]);
+    turn(eng.col(0.30, 0.28, 0.26), [[0.265, -1.78], [0.285, -1.78], [0.35, -1.35], [0.40, -0.85], [0.41, -0.35]]); turn(eng.col(0.07, 0.065, 0.06), [[0.235, -1.30], [0.265, -1.78]]); turn(eng.col(0.02, 0.02, 0.02), [[0.10, -1.31], [0.24, -1.31]]);
+    turn(eng.col(0.20, 0.18, 0.16), [[0.001, -2.06], [0.05, -1.98], [0.13, -1.70], [0.16, -1.30]], 30);
+    b.col(1, 1, 1); wing(b, [[s * 0.30, 2.45, -1.35, 2.75, 0.42], [s * 1.25, 3.12, -1.55, 2.35, 0.34]]);
     wing(b, [[s * 0.2, 2.42, -5.75, 2.1, 0.22], [s * 2.80, 2.42, -5.95, 1.75, 0.18]]);
     // fins with rounded tips
     b.col(1, 1, 1).prof([[-5.2, 2.0], [-5.35, 2.7], [-6.15, 4.25], [-6.5, 4.5], [-7.35, 4.5], [-7.75, 4.2], [-7.95, 2.6], [-7.7, 1.95], [-6.6, 1.75]], 0.17, [s * 2.86, 0, 0], 0.045);
@@ -47,8 +52,11 @@ function build() {
   const cg = new Kit().loft([[6.55, 0, 2.55, 0.08, 0.05], [6.1, 0, 2.62, 0.34, 0.33], [5.6, 0, 2.66, 0.44, 0.60], [5.0, 0, 2.68, 0.47, 0.72], [4.2, 0, 2.70, 0.46, 0.68], [3.4, 0, 2.72, 0.38, 0.45], [2.9, 0, 2.72, 0.2, 0.2]], 36);
   const cf = new Kit().col(0.9, 0.9, 0.9); const arch = (z, rx, ry, cy, w = 0.028) => cf.pipe(Array.from({ length: 17 }, (_, i) => { const a = i / 16 * PI; return [Math.cos(a) * rx, cy + Math.sin(a) * ry, z]; }), w, 32, 8); arch(5.72, 0.445, 0.575, 2.66, 0.032); arch(3.75, 0.43, 0.56, 2.71); for (const s of [1, -1]) cf.pipe([[s * 0.20, 2.62, 6.35], [s * 0.36, 2.66, 6.05], [s * 0.45, 2.70, 5.6], [s * 0.475, 2.71, 5.0], [s * 0.46, 2.72, 4.2], [s * 0.36, 2.74, 3.3]], 0.022, 30, 6).pipe([[s * 0.15, 2.66, 6.42], [s * 0.19, 2.95, 6.02], [s * 0.21, 3.16, 5.72]], 0.02, 16, 6);
   cf.col(0.12, 0.12, 0.12).rbox(0.42, 0.75, 0.14, [0, 2.75, 4.35], [-0.2, 0, 0]).rbox(0.3, 0.2, 0.12, [0, 3.14, 4.28], [-0.2, 0, 0]).rbox(0.84, 0.03, 1.75, [0, 2.765, 4.85]).rbox(0.7, 0.18, 0.4, [0, 2.72, 5.72], [-0.1, 0, 0]);
-  const fan = new Kit().col(0.4, 0.4, 0.41).lathe([[0.001, 0.34], [0.1, 0.22], [0.17, 0]], [0, 0, 0], [PI / 2, 0, 0], 20); for (let i = 0; i < 24; i++) { const a = i / 24 * 2 * PI; fan.box(0.1, 0.44, 0.016, [Math.sin(a) * 0.37, Math.cos(a) * 0.37, 0], [0, 0.6, -a, 'ZYX']); }
-  return geo = { body: b.build(), gear: gear.build(), stores: st.build(), glass: cg.build(), frame: cf.build(), fan: fan.build() };
+  // fan: 28 twisted blades around a pointed spinner, wide enough to hide what is behind
+  const fan = new Kit().col(0.62, 0.62, 0.60).lathe([[0.205, -0.10], [0.205, 0.0], [0.19, 0.09], [0.145, 0.21], [0.075, 0.31], [0.001, 0.355]], [0, 0, 0], [PI / 2, 0, 0], 28), N = 28, R = 5, bp = [], bi = [];
+  for (let i = 0; i < N; i++) for (const f of [1, -1]) { const o = bp.length / 3, q = i / N * 2 * PI; for (let j = 0; j <= R; j++) { const r = 0.19 + (0.632 - 0.19) * j / R, w = 0.055 + 0.035 * j / R, tw = 0.55 + 0.55 * j / R; for (const e of [-1, 1]) { const x = e * w * Math.sin(tw) + f * 0.004 * Math.cos(tw), z = -e * w * Math.cos(tw) + f * 0.004 * Math.sin(tw); bp.push(r * Math.sin(q) + x * Math.cos(q), r * Math.cos(q) - x * Math.sin(q), z); } } for (let j = 0; j < R; j++) { const a = o + j * 2; f > 0 ? bi.push(a, a + 1, a + 2, a + 1, a + 3, a + 2) : bi.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
+  const blades = new THREE.BufferGeometry(); blades.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); blades.setIndex(bi); blades.computeVertexNormals(); fan.col(0.34, 0.34, 0.35).add(blades);
+  return geo = { body: b.build(), gear: gear.build(), stores: st.build(), glass: cg.build(), frame: cf.build(), fan: fan.build(), eng: eng.build(), blur: new THREE.RingGeometry(0.2, 0.632, 40) };
 }
 const teeth = () => canvasTex(512, 256, (g) => {
   // open mouth with a row of teeth and an eye, painted for this game
@@ -57,7 +65,7 @@ const teeth = () => canvasTex(512, 256, (g) => {
   g.fillStyle = '#e8e6dc'; for (let i = 0; i < 9; i++) { const x = 482 - i * 40, w = 32, u = 100 - Math.sin((500 - x) / 420 * 1.4) * 8 + (i * i) * 0.45, d = 170 + Math.sin((500 - x) / 400 * 2.6) * 30 - i * 1.5; g.beginPath(); g.moveTo(x + w / 2, u - 5); g.lineTo(x - w / 2, u); g.lineTo(x - 2, u + 32 - i * 1.6); g.fill(); g.beginPath(); g.moveTo(x + w / 2, d); g.lineTo(x - w / 2, d + 3); g.lineTo(x - 2, d - 30 + i * 1.6); g.fill(); }
   g.fillStyle = '#e8e6dc'; g.beginPath(); g.ellipse(322, 34, 40, 20, 0.12, 0, 7); g.fill(); g.fillStyle = '#25272a'; g.beginPath(); g.arc(330, 36, 13, 0, 7); g.fill(); g.lineWidth = 6; g.strokeStyle = '#25272a'; g.beginPath(); g.moveTo(270, 26); g.quadraticCurveTo(322, -4, 372, 34); g.stroke();
 });
-let teethTex;
+let teethTex, blurMat;
 export const SQUAD = { us: ['HOG', '81-0964'], ukraine: ['UA', '22-0224'], nato: ['NT', '49-0404'] };
 
 export class A10 {
@@ -66,7 +74,8 @@ export class A10 {
     const skin = triMat({ map: camo('hog'), scale: 0.22, nor: TEX.plate.nor, norScale: 0.42, norK: 0.16, rough: 0.52, metal: 0.25, vertexColors: true, wear: 0.12, env: 0.9 });
     const store = triMat({ nor: TEX.metal.nor, norScale: 1, norK: 0.2, rough: 0.55, metal: 0.2, vertexColors: true });
     add(new THREE.Mesh(g.body, skin)); this.gear = add(new THREE.Mesh(g.gear, store)); this.stores = add(new THREE.Mesh(g.stores, store)); add(new THREE.Mesh(g.frame, skin));
-    this.fans = [1, -1].map((s) => { const f = add(new THREE.Mesh(g.fan, store)); f.position.set(s * 1.62, 3.28 + 0.02, -1.5); return f; });
+    add(new THREE.Mesh(g.eng, store)); blurMat ??= new THREE.MeshStandardMaterial({ color: 0x232426, roughness: 0.5, metalness: 0.2, transparent: true, opacity: 0.72, depthWrite: false });
+    this.fans = [1, -1].map((s) => { const f = add(new THREE.Mesh(g.fan, store)), d = this.group.add(new THREE.Mesh(g.blur, blurMat)).children.at(-1); for (const m of [f, d]) { m.position.set(s * 1.62, 3.302, -1.5); m.rotation.x = -0.02; } d.position.z += 0.09; f.userData.blur = d; return f; });
     const gl = add(new THREE.Mesh(g.glass, new THREE.MeshPhysicalMaterial({ color: 0x9fb3b0, roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.22, envMapIntensity: 2.2, side: THREE.DoubleSide, depthWrite: false }))); gl.castShadow = false; gl.renderOrder = 3;
     const D = (w, h, t, p, r, side) => { const m = decal(w, h, t, side); m.position.set(...p); m.rotation.set(...r); this.group.add(m); return m; };
     const rt = roundelTex(country); D(1.5, 1.5, rt, [5.6, 2.11, 0.4], [-PI / 2, 0.12, PI / 2, 'XYZ']); D(1.5, 1.5, rt, [-5.6, 2.11, 0.4], [-PI / 2, -0.12, PI / 2]);
@@ -81,6 +90,7 @@ export class A10 {
     this.nav = [[8.8, 1.98, 0.2, 0x40ff60], [-8.8, 1.98, 0.2, 0xff3020], [0, 2.4, -8.05, 0xffffff]].map(([x, y, z, c]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshBasicMaterial({ color: c })); m.material.color.multiplyScalar(4); m.position.set(-x, y, z); this.group.add(m); return m; });
     this.gearDown = o.gear ? 1 : 0; this.gear.visible = !!o.gear; this.rpm = o.rpm ?? 1; this.t = 0;
   }
-  update(dt) { this.t += dt; for (const f of this.fans) f.rotation.z += dt * 24 * this.rpm; this.nav[2].visible = this.t % 1.2 < 0.12; }
+  // at speed the blades blur into a disc
+  update(dt) { this.t += dt; for (const f of this.fans) { f.rotation.z += dt * 24 * this.rpm; f.userData.blur.visible = this.rpm > 0.3; } this.nav[2].visible = this.t % 1.2 < 0.12; }
 }
 void V; void damp;
