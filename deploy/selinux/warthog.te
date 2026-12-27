@@ -1,0 +1,37 @@
+# SELinux module: the server may listen on its port, read its configuration and
+# keep its high scores. It may not start programs or open connections.
+policy_module(warthog, 1.0.0)
+
+type warthog_t;
+type warthog_exec_t;
+init_daemon_domain(warthog_t, warthog_exec_t)
+
+type warthog_etc_t;
+files_config_file(warthog_etc_t)
+type warthog_var_lib_t;
+files_type(warthog_var_lib_t)
+type warthog_port_t;
+corenet_port(warthog_port_t)
+
+allow warthog_t self:process { signal_perms getsched setrlimit setcap getcap };
+allow warthog_t self:capability { net_bind_service setpcap setuid setgid };
+allow warthog_t self:fifo_file rw_fifo_file_perms;
+allow warthog_t self:tcp_socket create_stream_socket_perms;
+
+corenet_tcp_bind_generic_node(warthog_t)
+allow warthog_t warthog_port_t:tcp_socket name_bind;
+corenet_tcp_bind_http_port(warthog_t)
+corenet_tcp_bind_http_cache_port(warthog_t)
+
+list_dirs_pattern(warthog_t, warthog_etc_t, warthog_etc_t)
+read_files_pattern(warthog_t, warthog_etc_t, warthog_etc_t)
+manage_dirs_pattern(warthog_t, warthog_var_lib_t, warthog_var_lib_t)
+manage_files_pattern(warthog_t, warthog_var_lib_t, warthog_var_lib_t)
+files_var_lib_filetrans(warthog_t, warthog_var_lib_t, dir)
+
+kernel_read_net_sysctls(warthog_t)
+kernel_read_system_state(warthog_t)
+dev_read_urand(warthog_t)
+dev_read_sysfs(warthog_t)
+miscfiles_read_localization(warthog_t)
+logging_send_syslog_msg(warthog_t)

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Warthog</title>
+<meta name="description" content="Fly the A-10 from the cockpit: five campaigns, 42 missions.">
+<meta name="theme-color" content="#0b100d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<canvas id="hud"></canvas>
+<div id="layer"></div>
+<div id="film"><b></b><h2></h2><p></p><b></b><button id="skip" type="button"></button></div>
+<div id="game" hidden>
+  <div id="goals"></div>
+  <div id="notes" aria-live="polite"></div>
+  <div id="feed"></div>
+  <div id="radio"><i></i><p></p></div>
+  <div id="banner"><h2></h2><p></p></div>
+  <canvas id="bigmap" hidden></canvas>
+  <div id="cross"></div>
+</div>
+<main id="ui"></main>
+<div id="flags"></div>
+<div id="load"><h1>WARTHOG</h1><div><i></i></div><p></p></div>
+<noscript>Warthog needs JavaScript. / Warthog behöver JavaScript.</noscript>
+</body>
+</html>
