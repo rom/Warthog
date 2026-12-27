@@ -30,7 +30,7 @@ export class Backdrop {
       if (s === 0) { p = w(L([14.5, 1.5, 17.5], [11, 1.9, 20.5])); q = w([1.6, 1.9, 4.5]); f = 38; } else if (s === 1) { p = w(L([7.6, 1.62, 12.9], [6.6, 1.66, 12.6])); q = w([5.9, 1.52, 9.7]); f = 34; } else if (s === 2) { p = w(L([5.9, 1.0, 12.6], [2.2, 1.2, 13.6])); q = w([2.2, 1.75, 6.6]); f = 38; } else { p = w(L([-15, 4.2, 15], [-19, 3.1, 8])); q = w([0, 2, 0]); f = 40; } }
     c.fov = wide ? f : f * 1.35; c.aspect = asp; c.position.set(...p); c.up.set(0, 1, 0); c.lookAt(...q); if (wide) c.setViewOffset(innerWidth, innerHeight, -innerWidth * (this.mode === 'hangar' ? 0.15 : 0.17), 0, innerWidth, innerHeight); else c.setViewOffset(innerWidth, innerHeight, 0, innerHeight * (this.mode === 'hangar' ? 0.2 : 0.18), innerWidth, innerHeight); c.updateProjectionMatrix(); c.updateMatrixWorld(true); this.world.focus(c.position, c.getWorldDirection(V())); this.draw(c, dt);
   }
-  draw(c, dt) { const u = this.stage.u; u.uFilm.value = 1; u.uExp.value = 1; this.stage.render(this.scene, c, null, null, dt); }
+  draw(c, dt) { const u = this.stage.u; u.uFilm.value = 0.6; u.uExp.value = 1.55; this.stage.render(this.scene, c, null, null, dt); }
   // the opening film plays on the same apron
   async intro() {
     const app = this.app, plane = new Plane({ pos: [X, 420, Z], hdg: 0.6, speed: 130 }), F = this.film = new Film({ scene: this.scene, world: this.world, stage: this.stage, app, cam: this.cam, plane, o: { country: this.country }, m: { start: [0, 0, 0, 0] } }), w = (x, y, z) => [X + x, Y + y, Z + z], L = (a, b, k) => a.map((v, i) => lerp(v, b[i], k)), P = this.pilot, C = this.chief, tick = (t, dt) => { this.jet.update(dt); for (const q of this.cast) q.update(dt); }; this.show(null);

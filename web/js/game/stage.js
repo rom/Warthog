@@ -20,7 +20,7 @@ const GRADE = {
 float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 vec3 aces(vec3 x){ mat3 a=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777), b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602); x=a*x; x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.4329510)+.238081); return clamp(b*x,0.,1.); }
 void main(){ vec2 q=(v-.5)*vec2(uAsp,1.); float r=length(q); vec3 c=texture2D(tDiffuse,v).rgb; float gr=h(v*vec2(911.,733.)+fract(uT)*7.)-.5;
- if(uNv>.5){ float l=dot(c,vec3(.35,.5,.15)); l=l*5.5/(1.+l*5.); l=pow(l,.8)+gr*.13; c=vec3(.16,1.,.36)*l*1.05+vec3(.5,.7,.5)*smoothstep(.75,1.1,l)*.5; c*=1.-smoothstep(.52,.80,r)*.96; }
+ if(uNv>.5){ float l=dot(c,vec3(.35,.5,.15)); l=l*5.5/(1.+l*5.); l=pow(l,.8); l+=gr*(.03+.10*l); c=vec3(.16,1.,.36)*l*1.05+vec3(.5,.7,.5)*smoothstep(.75,1.1,l)*.5; c*=1.-smoothstep(.52,.80,r)*.96; }
  else { c*=uExp*uTint; c=aces(c/.6); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,uSat*(1.-uG*.9)); c*=1.-smoothstep(.45,1.25,r)*(.30+.25*uFilm); }
  c*=1.-smoothstep(.95-uG*1.05,1.35-uG*1.1,r)*step(.01,uG); c=mix(c,vec3(.55,.02,.0)*(.4+dot(c,vec3(.33))),uHurt*smoothstep(.25,.95,r)); c+=uFlash; c*=1.-uFade;
  c=pow(max(c,0.),vec3(1./2.2)); c+=gr*(uNv>.5?0.:.014+.012*uFilm); gl_FragColor=vec4(c,1.); }`,

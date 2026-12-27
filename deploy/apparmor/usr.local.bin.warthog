@@ -1,0 +1,25 @@
+# Install: sudo cp to /etc/apparmor.d/ and run apparmor_parser -r on it
+abi <abi/3.0>,
+include <tunables/global>
+profile warthog /usr/local/bin/warthog {
+  include <abstractions/base>
+  capability net_bind_service,
+  capability setpcap,
+  capability setuid,
+  capability setgid,
+  network inet stream,
+  network inet6 stream,
+  /usr/local/bin/warthog mr,
+  /etc/warthog/ r,
+  /etc/warthog/** r,
+  owner /var/lib/warthog/ rw,
+  owner /var/lib/warthog/** rwk,
+  /etc/passwd r,
+  /etc/group r,
+  /etc/nsswitch.conf r,
+  @{PROC}/sys/net/core/somaxconn r,
+  /sys/kernel/mm/transparent_hugepage/hpage_pmd_size r,
+  owner @{PROC}/@{pid}/** r,
+  deny @{HOME}/** rwx,
+  deny /**/bin/* x,
+}
