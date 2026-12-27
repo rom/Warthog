@@ -46,7 +46,7 @@ export function top(app, sel = settings.difficulty) {
   return h('div.panel', {}, head(t('top.title'), app, () => app.go('home')), h('div.body', {}, seg(GRADES.map((d) => [d, t('d.' + d)]), sel, load), h('br'), h('br'), box));
 }
 export function help(app, i = 0, back) {
-  const art = h('article'), nav = h('nav'), show = (n) => { i = n; [...nav.children].forEach((b, k) => b.classList.toggle('on', k === n)); art.innerHTML = `<h3>${pick(HELP[n][0])}</h3>` + pick(HELP[n][1]).replace(/\{k:(\w+)\}/g, (_, a) => `<kbd>${keyName(keysOf(a)[0]).replace(/[<&]/g, '')}</kbd>`); art.parentElement?.scrollTo?.(0, 0); }; HELP.forEach((s, n) => nav.append(h('button', { onclick: () => { audio.fx('click'); show(n); } }, pick(s[0])))); show(i);
+  const art = h('article'), nav = h('nav'), show = (n) => { i = n; [...nav.children].forEach((b, k) => b.classList.toggle('on', k === n)); art.innerHTML = `<h3>${pick(HELP[n][0])}</h3>` + pick(HELP[n][1]).replace(/A-10/g, '<span class="nb">A-10</span>').replace(/\{k:(\w+)\}/g, (_, a) => `<kbd>${keyName(keysOf(a)[0]).replace(/[<&]/g, '')}</kbd>`); art.parentElement?.scrollTo?.(0, 0); }; HELP.forEach((s, n) => nav.append(h('button', { onclick: () => { audio.fx('click'); show(n); } }, pick(s[0])))); show(i);
   return h('div.panel.wide', {}, head(t('menu.help'), app, back || (() => app.go('home'))), h('div.body.help', {}, nav, art));
 }
 export function settingsUI(app, tab = 'game', back) {
