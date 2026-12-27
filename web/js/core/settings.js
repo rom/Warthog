@@ -5,7 +5,7 @@ export const KEYS = { // action: default key codes
   gun: ['Space'], fire: ['Enter', 'KeyF'], next: ['KeyE'], prev: ['KeyR'], target: ['KeyT', 'Tab'], flare: ['KeyC'], zoom: ['KeyZ'], camera: ['KeyV'], nvg: ['KeyN'], map: ['KeyM'],
   lookL: ['KeyJ'], lookR: ['KeyL'], lookU: ['KeyI'], lookD: ['KeyK'], w1: ['Digit1'], w2: ['Digit2'], w3: ['Digit3'], w4: ['Digit4'], w5: ['Digit5'], eject: ['KeyX'], pause: ['Escape', 'KeyP'], help: ['F1', 'KeyH'],
 };
-export const DEFAULTS = { lang: '', theme: 'hud', hud: '#5dff8f', hudScale: 1, quality: 'auto', difficulty: 'normal', country: 'us', master: 0.8, music: 0.55, sfx: 0.9, voice: 0.8, speech: true, mouse: 'aim', sens: 1, invert: false, assist: 'auto', fov: 64, shake: 1, units: 'metric', films: true, motion: true, vibrate: true, touch: 'auto', lefty: false, name: '', keys: {}, fps: false, subtitles: true };
+export const DEFAULTS = { lang: '', theme: 'hud', text: 1, hud: '#5dff8f', hudScale: 1, quality: 'auto', difficulty: 'normal', country: 'us', master: 0.8, music: 0.55, sfx: 0.9, voice: 0.8, speech: true, mouse: 'aim', sens: 1, invert: false, assist: 'auto', fov: 64, shake: 1, units: 'metric', films: true, motion: true, vibrate: true, touch: 'auto', lefty: false, name: '', keys: {}, fps: false, subtitles: true };
 const read = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch { return { ...d }; } };
 export const settings = read(KEY, DEFAULTS);
 export const progress = read(PROG, { medals: {}, best: {}, flown: 0, kills: 0, last: '' });

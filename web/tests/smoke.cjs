@@ -31,7 +31,10 @@ const ready = (p) => p.waitForFunction(() => window.warthog?.back3d && !warthog.
     for (const v of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
       const p = await page(b, { viewport: v, hasTouch: true, isMobile: true, locale: 'sv-SE' }); await ready(p); let wide = 0;
       for (const s of ['home', 'select', 'help', 'settings']) { await p.evaluate((n) => warthog.go(n), s); await p.waitForTimeout(200); wide = Math.max(wide, await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)); }
-      check(`phone ${v.width}x${v.height} fits`, wide <= 0, `${wide}`); await p.context().close();
+      check(`phone ${v.width}x${v.height} fits`, wide <= 0, `${wide}`); wide = 0;
+      const px = await p.evaluate(async () => { const f = () => parseFloat(getComputedStyle(document.body).fontSize), a = f(); (await import('/js/core/settings.js')).save({ text: 1.75 }); return f() / a; }); check('text size setting', Math.abs(px - 1.75) < 0.02, `${px}`);
+      for (const s of ['home', 'select', 'top', 'help', 'settings', 'hangar']) { await p.evaluate((n) => warthog.go(n), s); await p.waitForTimeout(200); wide = Math.max(wide, await p.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('#ui .panel, #ui .home')].map((e) => e.scrollWidth - e.clientWidth)))); }
+      check(`phone ${v.width}x${v.height} fits with the largest text`, wide <= 1, `${wide}`); await p.context().close();
     }
   };
   const fly = async (b, ids) => {
@@ -44,6 +47,12 @@ const ready = (p) => p.waitForFunction(() => window.warthog?.back3d && !warthog.
         for (let i = 0; i < 60 * 45 && B.state === 'play' && performance.now() < stop; i++) { g.t += 1 / 60; g.autopilot(1 / 60); q.step(1 / 60, g.world.height(q.pos.x, q.pos.z)); if (g.firing) B.gun(1 / 60); B.step(1 / 60); }
         g.place(); g.draw(1 / 60); return { t: B.t, shots: B.shots, ok: [q.pos.x, q.pos.y, q.pos.z, B.score].every(Number.isFinite), units: B.units.length };
       }, id);
+      // wheels stand on the road or concrete that is drawn, not under it
+      const deep = await p.evaluate(async () => {
+        const { THREE } = await import('/js/gfx/common.js'), { battle: B, world: w } = warthog.game, top = w.group.children.filter((m) => m.isMesh && !m.isInstancedMesh && m.renderOrder === 1), ray = new THREE.Raycaster(); w.group.updateMatrixWorld(true); let n = 0, d = 0;
+        for (const u of B.units) { if (!u.alive || u.K.fix || u.K.air) continue; ray.set(new THREE.Vector3(u.x, u.y + 50, u.z), new THREE.Vector3(0, -1, 0)); const h = ray.intersectObjects(top, false)[0]; if (h) { n++; d = Math.max(d, h.point.y - u.y); } } return { n, d };
+      });
+      check(`mission ${id} units stand on the road`, deep.d < 0.06, JSON.stringify(deep));
       check(`mission ${id}`, r.ok && r.units > 0 && r.t > 5, JSON.stringify(r));
     }
     check('no errors in flight', !p.bad.length, p.bad.join(' | ').slice(0, 300)); await p.context().close();

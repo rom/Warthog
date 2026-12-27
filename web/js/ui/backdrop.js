@@ -8,7 +8,8 @@ import { Film, PILOT } from '../game/film.js';
 import { Plane } from '../game/flight.js';
 import { settings } from '../core/settings.js';
 
-const X = 40, Z = 330, Y = 6, PI = Math.PI;
+const X = 40, Z = 330, Y = 6.1, // on the concrete
+  PI = Math.PI;
 export const CAMOS = { t72: 'tankGreen', t55: 'tankSand', bmp: 'tankGreen', bmd: 'tankGreen', btr: 'tankThree', zsu: 'tankGreen', sam: 'tankGreen', truck: 'tankGreen', tanker: 'tankGreen', grad: 'tankGreen', scud: 'tankSand', mi8: 'tankGreen', ka52: 'tankGreen', il76: 'tankGreen', m1: 'tankSand', bradley: 'tankNato' };
 export class Backdrop {
   constructor(app) { this.app = app; this.stage = app.stage; this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(38, 1, 0.2, 60000); this.t = 0; this.shot = 0; this.st = 0; this.cast = []; this.yaw = 0.7; this.pitch = 0.16; this.dist = 1; }
