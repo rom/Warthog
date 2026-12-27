@@ -6,6 +6,15 @@ import { wing } from './vehicles.js';
 
 const PI = Math.PI, DK = [0.13, 0.13, 0.14], ST = [0.35, 0.34, 0.33], LT = [0.82, 0.82, 0.82];
 let geo;
+// Markings are paint: a fine grid pressed onto the skin, so that no air shows
+// between a flat picture and a curved wing. Same place, same geometry.
+const draped = new Map();
+function drape(body, m, w, h) {
+  const key = [...m.position.toArray(), ...m.rotation.toArray(), w, h].join(); if (draped.has(key)) return draped.get(key);
+  const n = 14, g = new THREE.PlaneGeometry(w, h, n, Math.max(4, Math.round(n * h / w))), p = g.attributes.position, skin = new THREE.Mesh(body), ray = new THREE.Raycaster(); m.updateMatrix(); const out = V(0, 0, 1).transformDirection(m.matrix), at = V();
+  ray.far = 1; for (let i = 0; i < p.count; i++) { at.fromBufferAttribute(p, i).applyMatrix4(m.matrix); ray.set(at.addScaledVector(out, 0.5), out.clone().negate()); const hit = ray.intersectObject(skin, false)[0]; if (hit) p.setZ(i, 0.5 - hit.distance + 0.006); }
+  g.computeVertexNormals(); draped.set(key, g); return g;
+}
 function build() {
   if (geo) return geo;
   const b = new Kit(), gear = new Kit(), st = new Kit(), eng = new Kit();
@@ -77,7 +86,7 @@ export class A10 {
     add(new THREE.Mesh(g.eng, store)); blurMat ??= new THREE.MeshStandardMaterial({ color: 0x232426, roughness: 0.5, metalness: 0.2, transparent: true, opacity: 0.72, depthWrite: false });
     this.fans = [1, -1].map((s) => { const f = add(new THREE.Mesh(g.fan, store)), d = this.group.add(new THREE.Mesh(g.blur, blurMat)).children.at(-1); for (const m of [f, d]) { m.position.set(s * 1.62, 3.302, -1.5); m.rotation.x = -0.02; } d.position.z += 0.09; f.userData.blur = d; return f; });
     const gl = add(new THREE.Mesh(g.glass, new THREE.MeshPhysicalMaterial({ color: 0x9fb3b0, roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.22, envMapIntensity: 2.2, side: THREE.DoubleSide, depthWrite: false }))); gl.castShadow = false; gl.renderOrder = 3;
-    const D = (w, h, t, p, r, side) => { const m = decal(w, h, t, side); m.position.set(...p); m.rotation.set(...r); this.group.add(m); return m; };
+    const D = (w, h, t, p, r, side) => { const m = decal(w, h, t, side); m.position.set(...p); m.rotation.set(...r); m.geometry = drape(g.body, m, w, h); this.group.add(m); return m; };
     const rt = roundelTex(country); D(1.5, 1.5, rt, [5.6, 2.11, 0.4], [-PI / 2, 0.12, PI / 2, 'XYZ']); D(1.5, 1.5, rt, [-5.6, 2.11, 0.4], [-PI / 2, -0.12, PI / 2]);
     const [code, ser] = SQUAD[country], ct = textTex(code, { w: 256 }), sn = textTex(ser, { font: '700 74px "Arial Narrow", Arial', w: 512 });
     for (const s of [1, -1]) {
