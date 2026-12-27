@@ -121,7 +121,8 @@ A type is a name from `units.js`, or a list to take turns from. A place is
 `[x, z]`, or one of these with an offset: `['cross', dx, dz]` the road crossing,
 `['road', x, dz]` the road at that x, `['bridge', dx, dz]`, `['town0', dx, dz]`.
 Common options: `r` scatter within this radius, `goto` where they are heading,
-`v` speed, `gap` distance in the column, `t` arrive after this many seconds,
+`v` speed, `gap` distance in the column, `crewed: 4` only every fourth
+vehicle mans its machine gun, `t` arrive after this many seconds,
 `alt` altitude.
 
 A new tag needs a name in `TAGS`. To try a mission without earning it, run with
